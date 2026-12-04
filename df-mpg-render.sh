@@ -32,6 +32,14 @@ if [ -z "$IFL" ]; then
     return 1
 fi
 
+# Counting total logo files.
+DLOGOS="$(ls $LOGODIR/$LOGONAME-*.svg | wc -l)"
+FLOGOS="$(ls $LOGODIR/fin-*.svg | wc -l)"
+
+# Index number.
+D="0"
+F="0"
+
 # Main process.
 echo "${IFL}" | while read -r difiles
 do
@@ -45,10 +53,14 @@ do
     dfvfiles="$(find * -type f \( -name "d-vid*$dfsfiles*" -or -name "f-vid*$dfsfiles*" \) )"
 
     ## Random logo files.
-    if [ -n "$(echo "$dfafiles" | grep 'f-aud-')" ]; then
-        ranlogos="$(find $LOGODIR -maxdepth 1 -type f -name "fin-*.svg" | shuf -n 1)"
+    if [ -n "$(echo "$dfafiles" | grep 'd-aud-')" ]; then
+        DN=$(( (D % DLOGOS) + 1 ))
+        ranlogos="$(find $LOGODIR -maxdepth 1 -type f -name "$LOGONAME-$DN.svg")"
+        D=$((D + 1))
     else
-        ranlogos="$(find $LOGODIR -maxdepth 1 -type f -name "$LOGONAME-*.svg" | shuf -n 1)"
+        FN=$(( (F % FLOGOS) + 1 ))
+        ranlogos="$(find $LOGODIR -maxdepth 1 -type f -name "fin-$FN.svg")"
+        F=$((F + 1))
     fi
 
     ## Output directory.
