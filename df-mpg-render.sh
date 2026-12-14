@@ -75,48 +75,49 @@ do
     fi
 
     ## Rendering audio + video + logo.
-    #if [ -n "$dfafiles" ] && [ -n "$dfvfiles" ] && [ ! -f $FINSDIR/"$dfofiles".mpg ]; then
     if [ -n "$dfafiles" ] && [ -n "$dfvfiles" ]; then
-        ## Checking width video files.
+        ## Checking video-width files.
         wvfiles="$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of default=noprint_wrappers=1:nokey=1 -i "$dfvfiles" | grep -Eo '[0-9]+')"
 
-        if [ "$wvfiles" -ge 1280 ]; then
-            $FFBIN $FFOPT -i "$dfafiles" -i "$difiles" -i "$dfvfiles" -loop 1 -i "$ranlogos" \
-            -filter_complex "[0:a]pan=mono|c0=0.5*c0+0.5*c1[a0]; \
-                             [1:a]pan=mono|c0=0.5*c0+0.5*c1[a1]; \
-                             [a0][a1]join=inputs=2:channel_layout=stereo[audio]; \
-                             [2:v]scale=-2:720,format=yuv420p[video]; \
-                             [3:v]scale=70:70,format=rgba,split=2[l1][l2]; \
-                             [l2]geq=r=255:g=255:b=255:a='alpha(X,Y)*if(lt(mod(T,4),0.8),exp(-pow((X+Y-mod(T,4)*200)/12,2))*0.8,0)'[shimmer]; \
-                             [l1][shimmer]overlay=0:0[logo_eff]; \
-                             [video][logo_eff]overlay=x=main_w-overlay_w-40:y=40:format=yuv420:shortest=1[outv]" \
-            -map "[outv]" -c:v mpeg2video -pix_fmt yuv420p -b:v 2000k -bufsize 3000k -maxrate 6000k -r 30 -qmax 31 -lmax 31*QP2LAMBDA -trellis 1 \
-            -map "[audio]" -c:a mp2 -b:a 224k -ar 48000 -muxrate 10080k "$FFINSDIR/$dfofiles.mpg"
-        elif [ "$wvfiles" -ge 854 ] && [ "$wvfiles" -lt 1280 ]; then
-            $FFBIN $FFOPT -i "$dfafiles" -i "$difiles" -i "$dfvfiles" -loop 1 -i "$ranlogos" \
-            -filter_complex "[0:a]pan=mono|c0=0.5*c0+0.5*c1[a0]; \
-                             [1:a]pan=mono|c0=0.5*c0+0.5*c1[a1]; \
-                             [a0][a1]join=inputs=2:channel_layout=stereo[audio]; \
-                             [2:v]scale=-2:720,format=yuv420p[video]; \
-                             [3:v]scale=60:60,format=rgba,split=2[l1][l2]; \
-                             [l2]geq=r=255:g=255:b=255:a='alpha(X,Y)*if(lt(mod(T,4),0.8),exp(-pow((X+Y-mod(T,4)*200)/12,2))*0.8,0)'[shimmer]; \
-                             [l1][shimmer]overlay=0:0[logo_eff]; \
-                             [video][logo_eff]overlay=x=main_w-overlay_w-40:y=40:format=yuv420:shortest=1[outv]" \
-            -map "[outv]" -c:v mpeg2video -pix_fmt yuv420p -b:v 2000k -bufsize 3000k -maxrate 6000k -r 30 -qmax 31 -lmax 31*QP2LAMBDA -trellis 1 \
-            -map "[audio]" -c:a mp2 -b:a 224k -ar 48000 -muxrate 10080k "$FFINSDIR/$dfofiles.mpg"
-        elif [ "$wvfiles" -lt 854 ]; then
-            $FFBIN $FFOPT -i "$dfafiles" -i "$difiles" -i "$dfvfiles" -loop 1 -i "$ranlogos" \
-            -filter_complex "[0:a]pan=mono|c0=0.5*c0+0.5*c1[a0]; \
-                             [1:a]pan=mono|c0=0.5*c0+0.5*c1[a1]; \
-                             [a0][a1]join=inputs=2:channel_layout=stereo[audio]; \
-                             [2:v]scale=-2:720,format=yuv420p[video]; \
-                             [3:v]scale=50:50,format=rgba,split=2[l1][l2]; \
-                             [l2]geq=r=255:g=255:b=255:a='alpha(X,Y)*if(lt(mod(T,4),0.8),exp(-pow((X+Y-mod(T,4)*200)/12,2))*0.8,0)'[shimmer]; \
-                             [l1][shimmer]overlay=0:0[logo_eff]; \
-                             [video][logo_eff]overlay=x=main_w-overlay_w-40:y=40:format=yuv420:shortest=1[outv]" \
-            -map "[outv]" -c:v mpeg2video -pix_fmt yuv420p -b:v 2000k -bufsize 3000k -maxrate 6000k -r 30 -qmax 31 -lmax 31*QP2LAMBDA -trellis 1 \
-            -map "[audio]" -c:a mp2 -b:a 224k -ar 48000 -muxrate 10080k "$FFINSDIR/$dfofiles.mpg"
-        fi
+        ### Normalisation video-width files.
+        vw="$(printf '%s\n' "$wvfiles" | awk  '
+        {
+            vw = $1
+            if (vw > 1280)                          print "70:70"
+            else if (vw >= 854 && vw <= 1280 )      print "60:60"
+            else                                    print "50:50"
+        }')"
+
+        ## Checking frame-rate files.
+        frfiles="$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of default=noprint_wrappers=1:nokey=1 -i "$dfvfiles")"
+
+        ### Normalisation frame-rate files.
+        fr="$(printf '%s\n' "$frfiles" | awk -F'/' '
+        {
+            num = $1 + 0
+            den = ($2 == "" || $2 == 0) ? 1 : $2 + 0
+            fps = (num > 0) ? num / den : 25
+
+            if (fps > 23.5 && fps < 23.99)          print "24000/1001"
+            else if (fps >= 23.99 && fps < 24.5)    print "24"
+            else if (fps >= 24.5 && fps < 27.5)     print "25"
+            else if (fps >= 27.5 && fps < 29.99)    print "30000/1001"
+            else if (fps >= 29.99 && fps <= 30.5)   print "30"
+            else                                    print "25"
+        }')"
+
+        ## Render all files.
+        $FFBIN $FFOPT -i "$dfafiles" -i "$difiles" -i "$dfvfiles" -loop 1 -i "$ranlogos" \
+        -filter_complex "[0:a]pan=mono|c0=0.5*c0+0.5*c1[a0]; \
+                         [1:a]pan=mono|c0=0.5*c0+0.5*c1[a1]; \
+                         [a0][a1]join=inputs=2:channel_layout=stereo[audio]; \
+                         [2:v]scale=-2:720,format=yuv420p[video]; \
+                         [3:v]scale=$vw,format=rgba,split=2[l1][l2]; \
+                         [l2]geq=r=255:g=255:b=255:a='alpha(X,Y)*if(lt(mod(T,4),0.8),exp(-pow((X+Y-mod(T,4)*200)/12,2))*0.8,0)'[shimmer]; \
+                         [l1][shimmer]overlay=0:0[logo_eff]; \
+                         [video][logo_eff]overlay=x=main_w-overlay_w-40:y=40:format=yuv420:shortest=1[outv]" \
+        -map "[outv]" -c:v mpeg2video -pix_fmt yuv420p -b:v 2000k -bufsize 3000k -maxrate 6000k -r $fr -qmax 31 -lmax 31*QP2LAMBDA -trellis 1 \
+        -map "[audio]" -c:a mp2 -b:a 224k -ar 48000 -muxrate 10080k "$FFINSDIR/$dfofiles.mpg"
     else
         echo "$dfsfiles: Audio/video/logo files: NULL -OR- target file already exists."
     fi
