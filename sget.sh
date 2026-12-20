@@ -119,7 +119,7 @@ if [ -n "$vs720p" -a -z "$vs12xx" ]; then
     echo "$vs720p" | tail -n 1 | while read -r vr720p
     do
         GETAUD
-        yt-dlp $YTOPS -o "$UUIDG" --write-subs --write-auto-subs --sub-langs "$sublangs" --skip-download "$URL"
+        yt-dlp $YTOPS -o "$UUIDG.%(ext)s" --write-subs --write-auto-subs --sub-langs "$sublangs" --skip-download "$URL"
         yt-dlp $YTOPT -f $vr720p -o "$UUIDG.mp4" "$URL"
         cproc=$?
         if [ "$cproc" -eq 1 ]; then
@@ -158,7 +158,7 @@ elif [ -n "$vs720p" -a -n "$vs12xx" ]; then
     echo "$vs720p" | tail -n 1 | while read -r vr720p
     do
         GETAUD
-        yt-dlp $YTOPS -o "$UUIDG" --write-subs --write-auto-subs --sub-langs "$sublangs" --skip-download "$URL"
+        yt-dlp $YTOPS -o "$UUIDG.%(ext)s" --write-subs --write-auto-subs --sub-langs "$sublangs" --skip-download "$URL"
         yt-dlp $YTOPT -f $vr720p -o "$UUIDG.mp4" "$URL"
         cproc=$?
         if [ "$cproc" -eq 1 ]; then
@@ -177,7 +177,7 @@ elif [ -n "$vs480p" -a -z "$vs8xx" ]; then
     echo "$vs480p" | tail -n 1 | while read -r vr480p
     do
         GETAUD
-        yt-dlp $YTOPS -o "$UUIDG" --write-subs --write-auto-subs --sub-langs "$sublangs" --skip-download "$URL"
+        yt-dlp $YTOPS -o "$UUIDG.%(ext)s" --write-subs --write-auto-subs --sub-langs "$sublangs" --skip-download "$URL"
         yt-dlp $YTOPT -f $vr480p -o "$UUIDG.mp4" $STOPT "$URL"
         cproc=$?
         if [ "$cproc" -eq 1 ]; then
@@ -216,7 +216,7 @@ elif [ -n "$vs480p" -a -n "$vs8xx" ]; then
     echo "$vs480p" | tail -n 1 | while read -r vr480p
     do
         GETAUD
-        yt-dlp $YTOPS -o "$UUIDG" --write-subs --write-auto-subs --sub-langs "$sublangs" --skip-download "$URL"
+        yt-dlp $YTOPS -o "$UUIDG.%(ext)s" --write-subs --write-auto-subs --sub-langs "$sublangs" --skip-download "$URL"
         yt-dlp $YTOPT -f $vr480p -o "$UUIDG.mp4" $STOPT "$URL"
         cproc=$?
         if [ "$cproc" -eq 1 ]; then
@@ -235,7 +235,7 @@ elif [ -n "$vs360p" -a -z "$vs6xx" ]; then
     echo "$vs360p" | tail -n 1 | while read -r vr360p
     do
         GETAUD
-        yt-dlp $YTOPS -o "$UUIDG" --write-subs --write-auto-subs --sub-langs "$sublangs" --skip-download "$URL"
+        yt-dlp $YTOPS -o "$UUIDG.%(ext)s" --write-subs --write-auto-subs --sub-langs "$sublangs" --skip-download "$URL"
         yt-dlp $YTOPT -f $vr360p -o "$UUIDG.mp4" $STOPT "$URL"
         cproc=$?
         if [ "$cproc" -eq 1 ]; then
@@ -274,7 +274,7 @@ elif [ -n "$vs360p" -a -n "$vs6xx" ]; then
     echo "$vs360p" | tail -n 1 | while read -r vr360p
     do
         GETAUD
-        yt-dlp $YTOPS -o "$UUIDG" --write-subs --write-auto-subs --sub-langs "$sublangs" --skip-download "$URL"
+        yt-dlp $YTOPS -o "$UUIDG.%(ext)s" --write-subs --write-auto-subs --sub-langs "$sublangs" --skip-download "$URL"
         yt-dlp $YTOPT -f $vr360p -o "$UUIDG.mp4" $STOPT "$URL"
         cproc=$?
         if [ "$cproc" -eq 1 ]; then
@@ -293,7 +293,7 @@ elif [ -n "$vs240p" -a -z "$vs4xx" ]; then
     echo "$vs240p" | tail -n 1 | while read -r vr240p
     do
         GETAUD
-        yt-dlp $YTOPS -o "$UUIDG" --write-subs --write-auto-subs --sub-langs "$sublangs" --skip-download "$URL"
+        yt-dlp $YTOPS -o "$UUIDG.%(ext)s" --write-subs --write-auto-subs --sub-langs "$sublangs" --skip-download "$URL"
         yt-dlp $YTOPT -f $vr240p -o "$UUIDG.mp4" $STOPT "$URL"
         cproc=$?
         if [ "$cproc" -eq 1 ]; then
@@ -332,7 +332,7 @@ elif [ -n "$vs240p" -a -n "$vs4xx" ]; then
     echo "$vs240p" | tail -n 1 | while read -r vr240p
     do
         GETAUD
-        yt-dlp $YTOPS -o "$UUIDG" --write-subs --write-auto-subs --sub-langs "$sublangs" --skip-download "$URL"
+        yt-dlp $YTOPS -o "$UUIDG.%(ext)s" --write-subs --write-auto-subs --sub-langs "$sublangs" --skip-download "$URL"
         yt-dlp $YTOPT -f $vr240p -o "$UUIDG.mp4" $STOPT "$URL"
         cproc=$?
         if [ "$cproc" -eq 1 ]; then
